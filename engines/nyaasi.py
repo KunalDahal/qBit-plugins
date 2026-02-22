@@ -173,11 +173,24 @@ class nyaasi(object):
                      (e.g. "Ubuntu+Linux")
         :param cat:  the name of a search category, see supported_categories.
         """
-        url = str("{0}/?f=0&s=seeders&o=desc&c={1}&q={2}"
-                  .format(self.url,
-                          self.supported_categories.get(cat),
-                          what))
 
+        sort_key = 'seeders'  # default
+
+        # detect simple flags
+        if '-size' in what:
+            sort_key = 'size'
+            what = what.replace('-size', '').strip()
+
+        elif '-seed' in what:
+            sort_key = 'seeders'
+            what = what.replace('-seed', '').strip()
+
+        url = "{0}/?f=0&s={3}&o=desc&c={1}&q={2}".format(
+            self.url,
+            self.supported_categories.get(cat),
+            what,
+            sort_key
+        )
         hits = []
         page = 1
         parser = self.NyaasiParser(hits, self.url, self.use_magent_links)
